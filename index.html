@@ -13,14 +13,14 @@
 header{background:linear-gradient(135deg,#6351c4,#9583e6);color:#fff;padding:22px 18px 18px;border-radius:0 0 24px 24px}
 header h1{font-size:23px;margin:0 0 4px}header p{margin:0;opacity:.9;font-size:13px}
 main{max-width:620px;margin:auto;padding:14px 14px 90px}
-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:0 0 14px}
-nav button,.btn{border:0;border-radius:12px;padding:12px 8px;font-weight:650;background:var(--soft);color:var(--ink);font-size:14px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 14px}
+nav button,.btn{border:0;border-radius:12px;padding:11px 5px;font-weight:650;background:var(--soft);color:var(--ink);font-size:13px}
 nav button.active,.btn.primary{background:var(--accent);color:white}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 3px 14px #34235b08}
 h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted);font-size:13px}
 label{display:block;color:var(--muted);font-size:12px;margin:8px 0 5px}
 input,select{width:100%;min-width:0;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;color:var(--ink);font:inherit}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:14px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;text-align:center;margin:14px 0}
 .stat{background:var(--soft);border-radius:13px;padding:10px 4px}.stat b{display:block;font-size:24px}.stat span{font-size:11px;color:var(--muted)}
 .progress{height:9px;border-radius:20px;background:var(--soft);overflow:hidden}.progress>div{height:100%;background:var(--accent);width:0}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
@@ -34,17 +34,18 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
 </style>
 </head>
 <body>
-<header><h1>Mein Punkte-Tracker</h1><p>Ernährung · SmartPoints · Gewicht</p></header>
+<header><h1>Mein Punkte-Tracker</h1><p>Ernährung · Bewegung · SmartPoints · Gewicht</p></header>
 <main>
 <nav>
 <button class="active" data-tab="diary">Tagebuch</button>
+<button data-tab="activity">Sport & Bewegung</button>
 <button data-tab="weight">Gewicht</button>
 <button data-tab="foods">Lebensmittel</button>
 </nav>
 <section id="diary">
 <div class="card">
 <div class="grid"><div><label>Tag auswählen</label><input id="date" type="date"></div><div><label>Tagesbudget (Punkte)</label><input id="budget" type="number" min="0" value="30"></div></div>
-<div class="stats"><div class="stat"><b id="used">0</b><span>Verbraucht</span></div><div class="stat"><b id="remaining">30</b><span>Übrig</span></div><div class="stat"><b id="entriesCount">0</b><span>Einträge</span></div></div>
+<div class="stats"><div class="stat"><b id="used">0</b><span>Gegessen</span></div><div class="stat"><b id="activityEarned">0</b><span>Bewegung</span></div><div class="stat"><b id="remaining">30</b><span>Übrig</span></div><div class="stat"><b id="entriesCount">0</b><span>Einträge</span></div></div>
 <div class="progress"><div id="progress"></div></div><p class="muted" id="budgetMessage">Dein Tag im Überblick.</p>
 </div>
 <div class="card">
@@ -55,6 +56,19 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
 <button class="btn primary full" id="addEntry">+ Zum Tagebuch hinzufügen</button>
 </div>
 <div class="card"><h2>Deine Einträge</h2><div id="diaryEntries" class="muted">Noch keine Einträge.</div></div>
+</section>
+<section id="activity" class="hidden">
+<div class="card"><h2>Sport & Bewegung eintragen</h2>
+<p class="muted">Wähle deine Aktivität und Dauer. Die App schätzt Bewegungspunkte, die deinem Tagesbudget gutgeschrieben werden. Du kannst den Vorschlag jederzeit ändern.</p>
+<label>Datum</label><input id="activityDate" type="date">
+<label>Aktivität</label><select id="activityType"><option>Spazierengehen</option><option>Flottes Gehen / Walking</option><option>Wandern</option><option>Radfahren</option><option>Schwimmen</option><option>Gymnastik / Yoga</option><option>Krafttraining</option><option>Joggen</option><option>Tanzen</option><option>Hausarbeit / Gartenarbeit</option><option>Sonstige Bewegung</option></select>
+<div class="grid"><div><label>Dauer (Minuten)</label><input id="activityMinutes" type="number" min="1" step="1" placeholder="z. B. 30"></div><div><label>Intensität</label><select id="activityIntensity"><option value="1">Leicht</option><option value="2" selected>Mittel</option><option value="3">Intensiv</option></select></div></div>
+<div class="grid"><div><label>Bewegungspunkte (Vorschlag)</label><input id="activityPoints" type="number" min="0" step="0.5" value="0"></div><div style="display:flex;align-items:end"><span class="muted" id="activityHint">30 Min. bei mittlerer Intensität ≈ 2 Punkte</span></div></div>
+<button class="btn primary full" id="addActivity">+ Bewegung speichern</button>
+<p class="note">Die Umrechnung ist eine vereinfachte, frei anpassbare Schätzung und keine offizielle Weight-Watchers-Formel. Richtwert: je 30 Minuten 1 Punkt (leicht), 2 Punkte (mittel) oder 3 Punkte (intensiv). Bitte bei Bedarf anpassen.</p>
+</div>
+<div class="card"><h2>Deine Bewegung am ausgewählten Tag</h2><div id="activityRows" class="muted">Noch keine Bewegung eingetragen.</div><div class="row"><b>Gesammelte Bewegungspunkte</b><b id="activityDayTotal">0 P.</b></div></div>
+<div class="card"><h2>Diese Woche</h2><div class="stats"><div class="stat"><b id="weekMinutes">0</b><span>Minuten</span></div><div class="stat"><b id="weekSessions">0</b><span>Einheiten</span></div><div class="stat"><b id="weekPoints">0</b><span>Bewegungspunkte</span></div><div class="stat"><b id="weekDays">0</b><span>Aktive Tage</span></div></div><p class="muted" id="weekRange"></p></div>
 </section>
 <section id="weight" class="hidden">
 <div class="card"><h2>Dein Gewicht</h2>
@@ -77,7 +91,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toLocaleDateString('en-CA');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('pt_'+k))??d}catch{return d}};
-let diary=load('diary',[]),weights=load('weights',[]),custom=load('foods',[]),goals=load('goals',{start:'',target:''});
+let diary=load('diary',[]),weights=load('weights',[]),custom=load('foods',[]),activities=load('activities',[]),goals=load('goals',{start:'',target:''});
 let date=today();
 const seed=[
 ['Vollkornbrot','1 Scheibe (50 g)',3,'Brot & Backwaren'],['Toast','1 Scheibe',2,'Brot & Backwaren'],['Brötchen','1 Stück',5,'Brot & Backwaren'],['Brezel','1 Stück',6,'Brot & Backwaren'],['Knäckebrot','1 Scheibe',1,'Brot & Backwaren'],['Croissant','1 Stück',9,'Brot & Backwaren'],
@@ -90,13 +104,23 @@ const seed=[
 ['Wasser','250 ml',0,'Getränke'],['Schwarzer Kaffee','1 Tasse',0,'Getränke'],['Orangensaft','200 ml',4,'Getränke'],['Cola','200 ml',4,'Getränke'],['Cappuccino mit Milch','1 Tasse',3,'Getränke'],['Olivenöl','1 TL (5 ml)',2,'Öle & Aufstriche'],['Marmelade','20 g',2,'Öle & Aufstriche']
 ].map((x,i)=>({id:'s'+i,name:x[0],portion:x[1],points:x[2],cat:x[3],estimate:true}));
 const allFoods=()=>[...seed,...custom.filter(f=>!seed.some(s=>s.name.toLowerCase()===f.name.toLowerCase()))];
-function save(){localStorage.setItem('pt_diary',JSON.stringify(diary));localStorage.setItem('pt_weights',JSON.stringify(weights));localStorage.setItem('pt_foods',JSON.stringify(custom));localStorage.setItem('pt_goals',JSON.stringify(goals));localStorage.setItem('pt_budget',$('budget').value)}
+function save(){localStorage.setItem('pt_diary',JSON.stringify(diary));localStorage.setItem('pt_weights',JSON.stringify(weights));localStorage.setItem('pt_foods',JSON.stringify(custom));localStorage.setItem('pt_activities',JSON.stringify(activities));localStorage.setItem('pt_goals',JSON.stringify(goals));localStorage.setItem('pt_budget',$('budget').value)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));['diary','weight','foods'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));render()});
-function renderDiary(){let budget=Number($('budget').value)||0,items=diary.filter(x=>x.date===date),sum=items.reduce((a,x)=>a+x.points,0);$('date').value=date;$('used').textContent=sum;$('remaining').textContent=budget-sum;$('entriesCount').textContent=items.length;$('progress').style.width=(budget?Math.min(100,sum/budget*100):0)+'%';$('budgetMessage').textContent=sum>budget?'Tagesbudget überschritten.':`Noch ${budget-sum} Punkte übrig.`;$('diaryEntries').innerHTML=items.length?items.map(x=>`<div class="row"><div><b>${esc(x.name)}</b><small>${esc(x.meal)}</small></div><div><b>${x.points} P.</b> <button data-remove-entry="${x.id}">✕</button></div></div>`).join(''):'Noch keine Einträge für diesen Tag.';$('foodOptions').innerHTML=allFoods().map(f=>`<option value="${esc(f.name)}"></option>`).join('')}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));['diary','activity','weight','foods'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));render()});
+function activityTotal(d){return activities.filter(x=>x.date===d).reduce((a,x)=>a+(Number(x.points)||0),0)}
+function renderDiary(){let budget=Number($('budget').value)||0,items=diary.filter(x=>x.date===date),sum=items.reduce((a,x)=>a+x.points,0),earned=activityTotal(date);$('date').value=date;$('used').textContent=sum;$('activityEarned').textContent=earned;$('remaining').textContent=budget+earned-sum;$('entriesCount').textContent=items.length;$('progress').style.width=(budget?Math.min(100,sum/budget*100):0)+'%';$('budgetMessage').textContent=sum>budget+earned?'Tagesbudget überschritten.':`Noch ${budget+earned-sum} Punkte übrig (inkl. ${earned} Bewegungspunkte).`;$('diaryEntries').innerHTML=items.length?items.map(x=>`<div class="row"><div><b>${esc(x.name)}</b><small>${esc(x.meal)}</small></div><div><b>${x.points} P.</b> <button data-remove-entry="${x.id}">✕</button></div></div>`).join(''):'Noch keine Einträge für diesen Tag.';$('foodOptions').innerHTML=allFoods().map(f=>`<option value="${esc(f.name)}"></option>`).join('')}
 function renderFoods(){let q=$('searchFood').value.toLowerCase(),cat=$('category').value;let arr=allFoods().filter(f=>(f.name.toLowerCase().includes(q)||f.cat.toLowerCase().includes(q))&&(!cat||f.cat===cat));$('foodRows').innerHTML=arr.map(f=>`<div class="row"><div><b>${esc(f.name)}</b><small>${esc(f.portion)} · ${esc(f.cat)}${f.estimate?' · Schätzwert':' · eigener Wert'}</small></div><div><b>${f.points} P.</b> <button data-use-food="${esc(f.name)}">+</button></div></div>`).join('')||'<p class="muted">Keine Treffer.</p>'}
 function renderWeight(){let arr=[...weights].sort((a,b)=>a.date.localeCompare(b.date)),last=arr.at(-1),start=Number(goals.start)||arr[0]?.kg;$('currentWeight').textContent=last?last.kg.toFixed(1):'–';$('weightChange').textContent=last&&start?((start-last.kg>=0?'-':'+')+Math.abs(start-last.kg).toFixed(1)):'–';$('goalWeight').textContent=goals.target||'–';$('startWeight').value=goals.start;$('targetWeight').value=goals.target;$('weightDate').value ||=today();$('weightRows').innerHTML=arr.slice().reverse().map(w=>`<div class="row"><span>${new Date(w.date+'T12:00:00').toLocaleDateString('de-DE')}</span><b>${w.kg.toFixed(1)} kg</b><button data-remove-weight="${w.id}">✕</button></div>`).join('')||'Noch keine Messungen.';let svg=$('weightChart');svg.innerHTML='';if(arr.length>=2){let vals=arr.map(w=>w.kg),min=Math.min(...vals)-.5,max=Math.max(...vals)+.5,range=max-min||1,points=vals.map((v,i)=>`${12+i/(vals.length-1)*296},${135-(v-min)/range*115}`).join(' ');svg.innerHTML=`<polyline points="${points}" fill="none" stroke="#6d5bd0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+vals.map((v,i)=>`<circle cx="${12+i/(vals.length-1)*296}" cy="${135-(v-min)/range*115}" r="4" fill="#6d5bd0"/>`).join('')}}
-function render(){renderDiary();renderFoods();renderWeight()}
+function renderActivity(){
+ let d=$('activityDate').value||date; $('activityDate').value=d;
+ let rows=activities.filter(x=>x.date===d).slice().sort((a,b)=>b.id-a.id),total=rows.reduce((a,x)=>a+(Number(x.points)||0),0);
+ $('activityRows').innerHTML=rows.length?rows.map(x=>`<div class="row"><div><b>${esc(x.type)}</b><small>${x.minutes} Min. · ${esc(x.intensityLabel||'')} · ${new Date(x.date+'T12:00:00').toLocaleDateString('de-DE')}</small></div><div><b>${x.points} P.</b> <button data-remove-activity="${x.id}">✕</button></div></div>`).join(''):'Noch keine Bewegung für diesen Tag.';
+ $('activityDayTotal').textContent=total+' P.';
+ let dt=new Date(d+'T12:00:00'),day=(dt.getDay()+6)%7,start=new Date(dt);start.setDate(dt.getDate()-day);let end=new Date(start);end.setDate(start.getDate()+6);let iso=x=>x.toLocaleDateString('en-CA');let a=iso(start),z=iso(end),week=activities.filter(x=>x.date>=a&&x.date<=z);
+ $('weekMinutes').textContent=week.reduce((n,x)=>n+(Number(x.minutes)||0),0);$('weekSessions').textContent=week.length;$('weekPoints').textContent=week.reduce((n,x)=>n+(Number(x.points)||0),0);$('weekDays').textContent=new Set(week.map(x=>x.date)).size;$('weekRange').textContent=`${start.toLocaleDateString('de-DE')} – ${end.toLocaleDateString('de-DE')}`;
+}
+function updateActivityEstimate(){let mins=Number($('activityMinutes').value)||0,intensity=Number($('activityIntensity').value)||1,points=Math.round(mins/30*intensity*2)/2;$('activityPoints').value=points;$('activityHint').textContent=`${mins||0} Min. · ${['','leicht','mittel','intensiv'][intensity]} ≈ ${points} Punkte`;}
+function render(){renderDiary();renderActivity();renderFoods();renderWeight()}
 $('addEntry').onclick=()=>{let name=$('foodName').value.trim(),p=Number($('foodPoints').value);if(!name||$('foodPoints').value===''||!Number.isFinite(p)||p<0)return alert('Bitte Lebensmittel und gültige Punkte eintragen.');diary.push({id:Date.now()+Math.random(),date,name,points:p,meal:$('meal').value});save();$('foodName').value='';$('foodPoints').value='';$('portionHint').textContent='Portionsgröße und Punkte bitte prüfen.';renderDiary()};
 $('foodName').onchange=()=>{let f=allFoods().find(x=>x.name.toLowerCase()===$('foodName').value.trim().toLowerCase());if(f){$('foodPoints').value=f.points;$('portionHint').textContent=`Portion: ${f.portion} · ${f.estimate?'Schätzwert':'eigener Wert'}`}};
 $('diaryEntries').onclick=e=>{let b=e.target.closest('[data-remove-entry]');if(b){diary=diary.filter(x=>String(x.id)!==b.dataset.removeEntry);save();renderDiary()}};
@@ -104,12 +128,15 @@ $('date').onchange=()=>{date=$('date').value;renderDiary()};$('budget').value=lo
 $('searchFood').oninput=renderFoods;$('category').onchange=renderFoods;
 $('foodRows').onclick=e=>{let b=e.target.closest('[data-use-food]');if(b){let f=allFoods().find(x=>x.name===b.dataset.useFood);$('foodName').value=f.name;$('foodPoints').value=f.points;$('portionHint').textContent=`Portion: ${f.portion} · ${f.estimate?'Schätzwert':'eigener Wert'}`;document.querySelector('nav button[data-tab="diary"]').click()}};
 $('saveFood').onclick=()=>{let name=$('newName').value.trim(),portion=$('newPortion').value.trim(),p=Number($('newPoints').value);if(!name||!portion||$('newPoints').value===''||!Number.isFinite(p)||p<0)return alert('Bitte alle Angaben ausfüllen.');custom.push({id:Date.now(),name,portion,points:p,cat:$('newCategory').value});save();$('newName').value='';$('newPortion').value='';$('newPoints').value='';renderFoods();alert('Lebensmittel gespeichert.')};
+$('activityMinutes').oninput=updateActivityEstimate;$('activityIntensity').onchange=updateActivityEstimate;$('activityDate').onchange=renderActivity;
+$('addActivity').onclick=()=>{let minutes=Number($('activityMinutes').value),points=Number($('activityPoints').value),d=$('activityDate').value||date;if(!d||!Number.isFinite(minutes)||minutes<=0||!Number.isFinite(points)||points<0)return alert('Bitte Datum, Dauer und gültige Punkte eintragen.');let intensity=Number($('activityIntensity').value);activities.push({id:Date.now()+Math.random(),date:d,type:$('activityType').value,minutes,points,intensity,intensityLabel:['','Leicht','Mittel','Intensiv'][intensity]});save();$('activityMinutes').value='';updateActivityEstimate();renderActivity();renderDiary();};
+$('activityRows').onclick=e=>{let b=e.target.closest('[data-remove-activity]');if(b){activities=activities.filter(x=>String(x.id)!==b.dataset.removeActivity);save();renderActivity();renderDiary()}};
 $('saveGoals').onclick=()=>{goals={start:$('startWeight').value,target:$('targetWeight').value};save();renderWeight()};
 $('addWeight').onclick=()=>{let kg=Number($('kg').value),d=$('weightDate').value;if(!d||!Number.isFinite(kg)||kg<=0)return alert('Bitte Datum und Gewicht eingeben.');let old=weights.find(w=>w.date===d);if(old)old.kg=kg;else weights.push({id:Date.now(),date:d,kg});$('kg').value='';save();renderWeight()};
 $('weightRows').onclick=e=>{let b=e.target.closest('[data-remove-weight]');if(b){weights=weights.filter(x=>String(x.id)!==b.dataset.removeWeight);save();renderWeight()}};
-$('backup').onclick=()=>download('punkte-tracker-backup.json',JSON.stringify({diary,weights,custom,goals,budget:$('budget').value},null,2),'application/json');
+$('backup').onclick=()=>download('punkte-tracker-backup.json',JSON.stringify({diary,weights,custom,activities,goals,budget:$('budget').value},null,2),'application/json');
 function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-$('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.diary)||!Array.isArray(x.weights)||!Array.isArray(x.custom))throw 0;diary=x.diary;weights=x.weights;custom=x.custom;goals=x.goals||goals;$('budget').value=x.budget||30;save();render();alert('Backup wiederhergestellt.')}catch{alert('Diese Sicherungsdatei ist ungültig.')}};
+$('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.diary)||!Array.isArray(x.weights)||!Array.isArray(x.custom))throw 0;diary=x.diary;weights=x.weights;custom=x.custom;activities=Array.isArray(x.activities)?x.activities:[];goals=x.goals||goals;$('budget').value=x.budget||30;save();render();alert('Backup wiederhergestellt.')}catch{alert('Diese Sicherungsdatei ist ungültig.')}};
 if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 render();
 </script>
