@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6d5bd0">
+<meta name="description" content="Persönlicher SmartPoints- und Gewichtstracker">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Mein Punkte-Tracker</title>
+<style>
+:root{--bg:#f6f4fb;--card:#fff;--ink:#242133;--muted:#777286;--accent:#6d5bd0;--line:#e9e5f1;--soft:#f0edfa;--danger:#b43b50}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#6351c4,#9583e6);color:#fff;padding:22px 18px 18px;border-radius:0 0 24px 24px}
+header h1{font-size:23px;margin:0 0 4px}header p{margin:0;opacity:.9;font-size:13px}
+main{max-width:620px;margin:auto;padding:14px 14px 90px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:0 0 14px}
+nav button,.btn{border:0;border-radius:12px;padding:12px 8px;font-weight:650;background:var(--soft);color:var(--ink);font-size:14px}
+nav button.active,.btn.primary{background:var(--accent);color:white}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 3px 14px #34235b08}
+h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted);font-size:13px}
+label{display:block;color:var(--muted);font-size:12px;margin:8px 0 5px}
+input,select{width:100%;min-width:0;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;color:var(--ink);font:inherit}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:14px 0}
+.stat{background:var(--soft);border-radius:13px;padding:10px 4px}.stat b{display:block;font-size:24px}.stat span{font-size:11px;color:var(--muted)}
+.progress{height:9px;border-radius:20px;background:var(--soft);overflow:hidden}.progress>div{height:100%;background:var(--accent);width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.row button{border:0;background:var(--soft);border-radius:9px;padding:7px 10px;color:var(--ink)}
+.full{width:100%;margin-top:12px}.hidden{display:none!important}
+.pill{font-size:11px;background:var(--soft);padding:4px 7px;border-radius:20px;color:var(--muted)}
+.chart{width:100%;height:150px;display:block}
+.note{font-size:12px;color:var(--muted);line-height:1.45}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
+</style>
+</head>
+<body>
+<header><h1>Mein Punkte-Tracker</h1><p>Ernährung · SmartPoints · Gewicht</p></header>
+<main>
+<nav>
+<button class="active" data-tab="diary">Tagebuch</button>
+<button data-tab="weight">Gewicht</button>
+<button data-tab="foods">Lebensmittel</button>
+</nav>
+<section id="diary">
+<div class="card">
+<div class="grid"><div><label>Tag auswählen</label><input id="date" type="date"></div><div><label>Tagesbudget (Punkte)</label><input id="budget" type="number" min="0" value="30"></div></div>
+<div class="stats"><div class="stat"><b id="used">0</b><span>Verbraucht</span></div><div class="stat"><b id="remaining">30</b><span>Übrig</span></div><div class="stat"><b id="entriesCount">0</b><span>Einträge</span></div></div>
+<div class="progress"><div id="progress"></div></div><p class="muted" id="budgetMessage">Dein Tag im Überblick.</p>
+</div>
+<div class="card">
+<h2>Lebensmittel eintragen</h2>
+<label>Lebensmittel suchen oder eingeben</label><input id="foodName" list="foodOptions" placeholder="z. B. Vollkornbrot"><datalist id="foodOptions"></datalist>
+<div class="grid"><div><label>SmartPoints</label><input id="foodPoints" type="number" min="0" step=".5" placeholder="z. B. 3"></div><div><label>Mahlzeit</label><select id="meal"><option>Frühstück</option><option>Mittagessen</option><option>Abendessen</option><option>Snack</option><option>Getränk</option></select></div></div>
+<p class="muted" id="portionHint">Portionsgröße und Punkte bitte prüfen.</p>
+<button class="btn primary full" id="addEntry">+ Zum Tagebuch hinzufügen</button>
+</div>
+<div class="card"><h2>Deine Einträge</h2><div id="diaryEntries" class="muted">Noch keine Einträge.</div></div>
+</section>
+<section id="weight" class="hidden">
+<div class="card"><h2>Dein Gewicht</h2>
+<div class="stats"><div class="stat"><b id="currentWeight">–</b><span>Aktuell (kg)</span></div><div class="stat"><b id="weightChange">–</b><span>Veränderung</span></div><div class="stat"><b id="goalWeight">–</b><span>Ziel (kg)</span></div></div>
+<div class="grid"><div><label>Startgewicht (kg)</label><input id="startWeight" type="number" step=".1" placeholder="z. B. 65"></div><div><label>Wunschgewicht (kg)</label><input id="targetWeight" type="number" step=".1" placeholder="z. B. 60"></div></div>
+<button class="btn full" id="saveGoals">Ziele speichern</button>
+</div>
+<div class="card"><h2>Gewicht eintragen</h2><label>Datum</label><input id="weightDate" type="date"><label>Gewicht in kg</label><input id="kg" type="number" min="1" step=".1" placeholder="z. B. 64,5"><button class="btn primary full" id="addWeight">+ Gewicht speichern</button></div>
+<div class="card"><h2>Gewichtsverlauf</h2><svg id="weightChart" class="chart" viewBox="0 0 320 150" preserveAspectRatio="none"></svg><div id="weightRows" class="muted">Noch keine Messungen.</div></div>
+</section>
+<section id="foods" class="hidden">
+<div class="card"><h2>Lebensmitteldatenbank</h2><input id="searchFood" placeholder="Lebensmittel suchen …"><label>Kategorie</label><select id="category"><option value="">Alle Kategorien</option><option>Brot & Backwaren</option><option>Milchprodukte</option><option>Fleisch & Wurst</option><option>Obst & Gemüse</option><option>Beilagen</option><option>Süßigkeiten</option><option>Fertiggerichte</option><option>Getränke</option><option>Öle & Aufstriche</option></select><div id="foodRows"></div>
+<p class="note">Wichtig: Die unten stehenden Punkte sind unverbindliche Beispiel-Schätzungen, keine offizielle WW-Datenbank. SmartPoints hängen von Rezeptur, Marke und Portion ab. Bitte eigene verlässliche Werte eintragen bzw. prüfen.</p></div>
+<div class="card"><h2>Eigenes Lebensmittel speichern</h2><label>Name</label><input id="newName" placeholder="z. B. Lieblingsjoghurt"><div class="grid"><div><label>Portion</label><input id="newPortion" placeholder="150 g"></div><div><label>SmartPoints</label><input id="newPoints" type="number" min="0" step=".5" placeholder="2"></div></div><label>Kategorie</label><select id="newCategory"><option>Brot & Backwaren</option><option>Milchprodukte</option><option>Fleisch & Wurst</option><option>Obst & Gemüse</option><option>Beilagen</option><option>Süßigkeiten</option><option>Fertiggerichte</option><option>Getränke</option><option>Öle & Aufstriche</option></select><button class="btn primary full" id="saveFood">Lebensmittel speichern</button></div>
+<div class="card"><h2>Datensicherung</h2><p class="muted">Speichere regelmäßig eine Sicherung deiner Einträge auf deinem Handy.</p><button class="btn full" id="backup">Backup herunterladen</button><label>Backup wiederherstellen</label><input id="restoreFile" type="file" accept="application/json"></div>
+</section>
+<footer>Dein persönlicher Tracker · Daten bleiben auf diesem Gerät im Browser gespeichert.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString('en-CA');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('pt_'+k))??d}catch{return d}};
+let diary=load('diary',[]),weights=load('weights',[]),custom=load('foods',[]),goals=load('goals',{start:'',target:''});
+let date=today();
+const seed=[
+['Vollkornbrot','1 Scheibe (50 g)',3,'Brot & Backwaren'],['Toast','1 Scheibe',2,'Brot & Backwaren'],['Brötchen','1 Stück',5,'Brot & Backwaren'],['Brezel','1 Stück',6,'Brot & Backwaren'],['Knäckebrot','1 Scheibe',1,'Brot & Backwaren'],['Croissant','1 Stück',9,'Brot & Backwaren'],
+['Naturjoghurt 1,5 %','150 g',3,'Milchprodukte'],['Skyr natur','150 g',2,'Milchprodukte'],['Magerquark','150 g',2,'Milchprodukte'],['Gouda','30 g',4,'Milchprodukte'],['Mozzarella','125 g',7,'Milchprodukte'],['Frischkäse','30 g',3,'Milchprodukte'],['Milch 1,5 %','200 ml',3,'Milchprodukte'],['Butter','10 g',3,'Milchprodukte'],
+['Hähnchenbrust','150 g',3,'Fleisch & Wurst'],['Putenbrustaufschnitt','30 g',1,'Fleisch & Wurst'],['Kochschinken','30 g',1,'Fleisch & Wurst'],['Salami','30 g',4,'Fleisch & Wurst'],['Lyoner','30 g',3,'Fleisch & Wurst'],['Rinderhack','150 g',8,'Fleisch & Wurst'],['Wiener Würstchen','1 Stück',5,'Fleisch & Wurst'],
+['Apfel','1 Stück',0,'Obst & Gemüse'],['Banane','1 Stück',0,'Obst & Gemüse'],['Erdbeeren','150 g',0,'Obst & Gemüse'],['Heidelbeeren','100 g',0,'Obst & Gemüse'],['Gurke','100 g',0,'Obst & Gemüse'],['Tomaten','150 g',0,'Obst & Gemüse'],['Karotten','100 g',0,'Obst & Gemüse'],['Avocado','50 g',3,'Obst & Gemüse'],
+['Kartoffeln','200 g gekocht',4,'Beilagen'],['Nudeln gekocht','150 g',6,'Beilagen'],['Reis gekocht','150 g',5,'Beilagen'],['Couscous gekocht','150 g',5,'Beilagen'],['Haferflocken','40 g',4,'Beilagen'],
+['Vollmilchschokolade','25 g',7,'Süßigkeiten'],['Gummibärchen','30 g',4,'Süßigkeiten'],['Butterkeks','2 Stück',3,'Süßigkeiten'],['Vanilleeis','100 g',7,'Süßigkeiten'],['Nutella','15 g',4,'Öle & Aufstriche'],
+['Pizza Margherita','1/2 Pizza',12,'Fertiggerichte'],['Lasagne','300 g',14,'Fertiggerichte'],['Gemüsesuppe','250 ml',2,'Fertiggerichte'],['Tomatensauce','100 g',2,'Fertiggerichte'],
+['Wasser','250 ml',0,'Getränke'],['Schwarzer Kaffee','1 Tasse',0,'Getränke'],['Orangensaft','200 ml',4,'Getränke'],['Cola','200 ml',4,'Getränke'],['Cappuccino mit Milch','1 Tasse',3,'Getränke'],['Olivenöl','1 TL (5 ml)',2,'Öle & Aufstriche'],['Marmelade','20 g',2,'Öle & Aufstriche']
+].map((x,i)=>({id:'s'+i,name:x[0],portion:x[1],points:x[2],cat:x[3],estimate:true}));
+const allFoods=()=>[...seed,...custom.filter(f=>!seed.some(s=>s.name.toLowerCase()===f.name.toLowerCase()))];
+function save(){localStorage.setItem('pt_diary',JSON.stringify(diary));localStorage.setItem('pt_weights',JSON.stringify(weights));localStorage.setItem('pt_foods',JSON.stringify(custom));localStorage.setItem('pt_goals',JSON.stringify(goals));localStorage.setItem('pt_budget',$('budget').value)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));['diary','weight','foods'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));render()});
+function renderDiary(){let budget=Number($('budget').value)||0,items=diary.filter(x=>x.date===date),sum=items.reduce((a,x)=>a+x.points,0);$('date').value=date;$('used').textContent=sum;$('remaining').textContent=budget-sum;$('entriesCount').textContent=items.length;$('progress').style.width=(budget?Math.min(100,sum/budget*100):0)+'%';$('budgetMessage').textContent=sum>budget?'Tagesbudget überschritten.':`Noch ${budget-sum} Punkte übrig.`;$('diaryEntries').innerHTML=items.length?items.map(x=>`<div class="row"><div><b>${esc(x.name)}</b><small>${esc(x.meal)}</small></div><div><b>${x.points} P.</b> <button data-remove-entry="${x.id}">✕</button></div></div>`).join(''):'Noch keine Einträge für diesen Tag.';$('foodOptions').innerHTML=allFoods().map(f=>`<option value="${esc(f.name)}"></option>`).join('')}
+function renderFoods(){let q=$('searchFood').value.toLowerCase(),cat=$('category').value;let arr=allFoods().filter(f=>(f.name.toLowerCase().includes(q)||f.cat.toLowerCase().includes(q))&&(!cat||f.cat===cat));$('foodRows').innerHTML=arr.map(f=>`<div class="row"><div><b>${esc(f.name)}</b><small>${esc(f.portion)} · ${esc(f.cat)}${f.estimate?' · Schätzwert':' · eigener Wert'}</small></div><div><b>${f.points} P.</b> <button data-use-food="${esc(f.name)}">+</button></div></div>`).join('')||'<p class="muted">Keine Treffer.</p>'}
+function renderWeight(){let arr=[...weights].sort((a,b)=>a.date.localeCompare(b.date)),last=arr.at(-1),start=Number(goals.start)||arr[0]?.kg;$('currentWeight').textContent=last?last.kg.toFixed(1):'–';$('weightChange').textContent=last&&start?((start-last.kg>=0?'-':'+')+Math.abs(start-last.kg).toFixed(1)):'–';$('goalWeight').textContent=goals.target||'–';$('startWeight').value=goals.start;$('targetWeight').value=goals.target;$('weightDate').value ||=today();$('weightRows').innerHTML=arr.slice().reverse().map(w=>`<div class="row"><span>${new Date(w.date+'T12:00:00').toLocaleDateString('de-DE')}</span><b>${w.kg.toFixed(1)} kg</b><button data-remove-weight="${w.id}">✕</button></div>`).join('')||'Noch keine Messungen.';let svg=$('weightChart');svg.innerHTML='';if(arr.length>=2){let vals=arr.map(w=>w.kg),min=Math.min(...vals)-.5,max=Math.max(...vals)+.5,range=max-min||1,points=vals.map((v,i)=>`${12+i/(vals.length-1)*296},${135-(v-min)/range*115}`).join(' ');svg.innerHTML=`<polyline points="${points}" fill="none" stroke="#6d5bd0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+vals.map((v,i)=>`<circle cx="${12+i/(vals.length-1)*296}" cy="${135-(v-min)/range*115}" r="4" fill="#6d5bd0"/>`).join('')}}
+function render(){renderDiary();renderFoods();renderWeight()}
+$('addEntry').onclick=()=>{let name=$('foodName').value.trim(),p=Number($('foodPoints').value);if(!name||$('foodPoints').value===''||!Number.isFinite(p)||p<0)return alert('Bitte Lebensmittel und gültige Punkte eintragen.');diary.push({id:Date.now()+Math.random(),date,name,points:p,meal:$('meal').value});save();$('foodName').value='';$('foodPoints').value='';$('portionHint').textContent='Portionsgröße und Punkte bitte prüfen.';renderDiary()};
+$('foodName').onchange=()=>{let f=allFoods().find(x=>x.name.toLowerCase()===$('foodName').value.trim().toLowerCase());if(f){$('foodPoints').value=f.points;$('portionHint').textContent=`Portion: ${f.portion} · ${f.estimate?'Schätzwert':'eigener Wert'}`}};
+$('diaryEntries').onclick=e=>{let b=e.target.closest('[data-remove-entry]');if(b){diary=diary.filter(x=>String(x.id)!==b.dataset.removeEntry);save();renderDiary()}};
+$('date').onchange=()=>{date=$('date').value;renderDiary()};$('budget').value=load('budget',30);$('budget').onchange=()=>{save();renderDiary()};
+$('searchFood').oninput=renderFoods;$('category').onchange=renderFoods;
+$('foodRows').onclick=e=>{let b=e.target.closest('[data-use-food]');if(b){let f=allFoods().find(x=>x.name===b.dataset.useFood);$('foodName').value=f.name;$('foodPoints').value=f.points;$('portionHint').textContent=`Portion: ${f.portion} · ${f.estimate?'Schätzwert':'eigener Wert'}`;document.querySelector('nav button[data-tab="diary"]').click()}};
+$('saveFood').onclick=()=>{let name=$('newName').value.trim(),portion=$('newPortion').value.trim(),p=Number($('newPoints').value);if(!name||!portion||$('newPoints').value===''||!Number.isFinite(p)||p<0)return alert('Bitte alle Angaben ausfüllen.');custom.push({id:Date.now(),name,portion,points:p,cat:$('newCategory').value});save();$('newName').value='';$('newPortion').value='';$('newPoints').value='';renderFoods();alert('Lebensmittel gespeichert.')};
+$('saveGoals').onclick=()=>{goals={start:$('startWeight').value,target:$('targetWeight').value};save();renderWeight()};
+$('addWeight').onclick=()=>{let kg=Number($('kg').value),d=$('weightDate').value;if(!d||!Number.isFinite(kg)||kg<=0)return alert('Bitte Datum und Gewicht eingeben.');let old=weights.find(w=>w.date===d);if(old)old.kg=kg;else weights.push({id:Date.now(),date:d,kg});$('kg').value='';save();renderWeight()};
+$('weightRows').onclick=e=>{let b=e.target.closest('[data-remove-weight]');if(b){weights=weights.filter(x=>String(x.id)!==b.dataset.removeWeight);save();renderWeight()}};
+$('backup').onclick=()=>download('punkte-tracker-backup.json',JSON.stringify({diary,weights,custom,goals,budget:$('budget').value},null,2),'application/json');
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.diary)||!Array.isArray(x.weights)||!Array.isArray(x.custom))throw 0;diary=x.diary;weights=x.weights;custom=x.custom;goals=x.goals||goals;$('budget').value=x.budget||30;save();render();alert('Backup wiederhergestellt.')}catch{alert('Diese Sicherungsdatei ist ungültig.')}};
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
